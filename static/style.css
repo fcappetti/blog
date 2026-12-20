@@ -3,7 +3,6 @@
   --bg1: #F7F7F2;
   --bg2: #DFDFDA;
   --fg0: #080705;
-  --fg1: #C4C5C9;
   --accent: #4D7EA8;
 }
 
@@ -12,7 +11,6 @@
   --bg1: #1B1B1A;
   --bg2: #31312F;
   --fg0: #F5F5F0;
-  --fg1: #5A5B60;
   --accent: #7FB0D9;
 }
 
@@ -42,6 +40,14 @@ code {
 pre {
   overflow: auto;
   padding: 0.8em 1em;
+}
+
+:not(pre)>code {
+  padding: 0.08em 0.1em;
+}
+
+pre,
+:not(pre)>code {
   background: var(--bg1);
   border: 1px solid var(--bg2);
   border-radius: 4px;
@@ -84,15 +90,11 @@ main {
 
 .post-date {
   font-family: "Source Code Pro", monospace;
-  color: var(--fg1);
+  color: var(--fg0);
 }
 
 .post-title {
   padding-left: 1em;
-}
-
-.post-title a {
-  color: var(--fg0);
 }
 
 header,
