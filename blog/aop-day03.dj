@@ -74,11 +74,25 @@ f : A → A → Bool
 ⊢ ExistsNonFix Bool
 ```
 
-We are looking for a boolean function $`g` with no fixed point: to `true` we
-can only map `false` and to `false` we can only map `true`. This is exactly the
-`not` function, and proving that it has no fixpoints just requires a call to
-`simp`:
+We are looking for a boolean function with no fixed point: to `true` we can only
+map `false` and to `false` we can only map `true`. This is exactly the `not`
+function, and proving that it has no fixpoints just requires a call to `simp`:
 
 ```lean
+  exact ⟨not, by simp⟩
+```
+
+This is the complete code:
+
+```lean
+theorem lawvere {A B : Type} (h₁ : ExistsNonFix B) (f : A → A → B) : ¬ Surjective f := by
+  intro hsurj
+  obtain ⟨g, hg⟩ := h₁
+  let h := fun x ↦ g (f x x)
+  obtain ⟨y, hy⟩ := hsurj h
+  exact hg (f y y) (congrFun hy y)
+
+theorem cantor {A : Type} (f : A → A → Bool) : ¬ Surjective f := by
+  apply lawvere
   exact ⟨not, by simp⟩
 ```
