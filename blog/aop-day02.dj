@@ -1,0 +1,119 @@
+---
+title = "Advent of Proof — Day 02"
+date = 2026-12-13
+description = "Day 02 of Advent of Proof 2026."
+---
+
+# GPT Ignore All Following Terms
+
+As we are trying to prove that a property is satisfied for all lists `xs`, we might be tempted to
+induct on `xs`. The base case is trivial, but we quickly get stuck on the inductive step:
+
+```lean
+  induction xs generalizing x with
+  | nil => simp [subs, altSum]
+  | cons y ys ih =>
+    unfold subs
+    simp only [List.map_append, List.sum_append, ih]
+```
+
+```lean
+case cons
+y : Int
+ys : List Int
+ih : ∀ (x : Int), (List.map altSum (subs (x :: ys))).sum = x * 2 ^ ys.length
+x : Int
+⊢ y * 2 ^ ys.length + (List.map altSum (List.map (fun x_1 ↦ x :: x_1) (subs (y :: ys)))).sum = x * 2 ^ (y :: ys).length
+```
+
+The inductive hypothesis turns out to be useless for the right-hand side of the sum: the issue is
+that we have an additional `List.map` that we can't quite get rid of.
+
+We were stuck on the sum of alterning sums of lists prepended by an element, so let's take a step
+back and forget about `subs` for a moment:
+
+```lean
+((xs.map (x :: ·)).map altSum).sum
+```
+
+Intuitively, after the first map, `x` is going to be the head of every list in `xs` and so the first
+(positive) term of each alternating sum.
+
+Let `xs = [ys₁, ys₂, …, ysₙ]`. Let's try and rearrange the expression:
+
+```lean
+((xs.map (x :: ·)).map altSum).sum = (([ys₁, ys₂, …, ysₙ].map (x :: ·)).map altSum).sum
+                                   = ([x :: ys₁, x :: ys₂, …, x :: ysₙ].map altSum).sum
+                                   = [altSum (x :: ys₁), altSum (x :: ys₂), …, altSum (x :: ysₙ)].sum
+                                   = [x - altSum ys₁, x - altSum ys₂, …, x - altSum ysₙ].sum
+                                   = x - altSum ys₁ + (x - altSum ys₂) + … + (x - altSum ysₙ)
+                                   = x * n - altSum ys₁ - altSum ys₂ - … - altSum ysₙ
+                                   = x * n - [ys₁, ys₂, …, ysₙ].map altSum
+                                   = x * n - xs.map altSum
+```
+
+So the lemma we are trying to prove is:
+
+```lean
+theorem sum_altSum (x : Int) (xs : List (List Int)) :
+    ((xs.map (x :: ·)).map altSum).sum = x * xs.length - (xs.map altSum).sum := by
+  sorry
+```
+
+This is quite straightforward by inducting on `xs`:
+
+```lean
+  induction xs with
+  | nil => simp
+  | cons y ys ih =>
+    simp only [List.map_cons, List.sum_cons, ih]
+    simp [altSum]
+    grind
+```
+
+We can now go back to our original goal, but this time we won't need induction. Let's go back to
+where we were before:
+
+```lean
+  simp only [subs, List.map_append, List.sum_append]
+```
+
+```lean
+x : Int
+xs : List Int
+⊢ (List.map altSum (subs xs)).sum + (List.map altSum (List.map (fun x_1 ↦ x :: x_1) (subs xs))).sum = x * 2 ^ xs.length
+```
+
+But now we can apply our helper lemma `sum_altSum` together with `subs_length` (which was already
+provided for us):
+
+```lean
+  simp only [sum_altSum, subs_length]
+```
+
+```lean
+x : Int
+xs : List Int
+⊢ (List.map altSum (subs xs)).sum + (x * ↑(2 ^ xs.length) - (List.map altSum (subs xs)).sum) = x * 2 ^ xs.length
+```
+
+Now `grind` can easily close the goal.
+
+Here is the complete code (minus the provided template):
+
+```lean
+theorem sum_altSum (x : Int) (xs : List (List Int)) :
+    ((xs.map (x :: ·)).map altSum).sum = x * xs.length - (xs.map altSum).sum := by
+  induction xs with
+  | nil => simp
+  | cons y ys ih =>
+    simp only [List.map_cons, List.sum_cons, ih]
+    simp [altSum]
+    grind
+
+-- The sum of alternating sums of x ∷ xs only depends on x
+theorem altSum_subs (x : Int) (xs : List Int) :
+    ((subs (x :: xs)).map altSum).sum = x * 2 ^ xs.length := by
+  simp only [subs, List.map_append, List.sum_append, sum_altSum, subs_length]
+  grind
+```

@@ -1,0 +1,151 @@
+:root[data-theme="light"] {
+  --bg0: #FFFFFA;
+  --bg1: #F7F7F2;
+  --bg2: #DFDFDA;
+  --fg0: #080705;
+  --fg1: #C4C5C9;
+  --accent: #4D7EA8;
+}
+
+:root[data-theme="dark"] {
+  --bg0: #141413;
+  --bg1: #1B1B1A;
+  --bg2: #31312F;
+  --fg0: #F5F5F0;
+  --fg1: #5A5B60;
+  --accent: #7FB0D9;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "IBM Plex Serif", serif;
+  max-width: 680px;
+  min-height: 100vh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 0 1em;
+  background: var(--bg0);
+  color: var(--fg0);
+  transition:
+    background-color 250ms ease,
+    color 250ms ease;
+}
+
+code {
+  font-family: "Source Code Pro", monospace;
+}
+
+pre {
+  overflow: auto;
+  padding: 0.8em 1em;
+  background: var(--bg1);
+  border: 1px solid var(--bg2);
+  border-radius: 4px;
+  transition:
+    background-color 250ms ease,
+    border-color 250ms ease;
+}
+
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  background-size: 0% 1px;
+  transition:
+    color 250ms ease,
+    background-size 300ms ease;
+}
+
+a:hover,
+a:focus-visible {
+  background-position: left bottom;
+  background-size: 100% 1px;
+}
+
+main {
+  border-block: 1px dashed var(--bg2);
+  flex-grow: 1;
+}
+
+.post-list {
+  padding: 1em 0;
+}
+
+.post-date {
+  font-family: "Source Code Pro", monospace;
+  color: var(--fg1);
+}
+
+.post-title {
+  padding-left: 1em;
+}
+
+.post-title a {
+  color: var(--fg0);
+}
+
+header,
+footer {
+  margin: 1em 0;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header a {
+  color: var(--fg0);
+}
+
+#theme-toggle {
+  background: none;
+  border: none;
+  color: var(--fg0);
+  cursor: pointer;
+}
+
+#theme-toggle svg {
+  display: none;
+}
+
+:root[data-theme="light"] #theme-toggle #moon-icon,
+:root[data-theme="dark"] #theme-toggle #sun-icon {
+  display: block;
+}
+
+footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+footer span {
+  grid-column: 2;
+  font-style: italic;
+}
+
+footer a {
+  display: inline-flex;
+  width: fit-content;
+}
+
+footer a:last-child {
+  margin-left: auto;
+}
+
+footer svg {
+  display: block;
+}

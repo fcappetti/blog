@@ -1,0 +1,111 @@
+---
+title = "Advent of Proof — Day 01"
+date = 2026-12-12
+description = "Day 01 of Advent of Proof 2026."
+---
+
+# Encryption
+
+We have that
+
+$$` \text{enc}(k, m) = k \oplus m `
+
+and
+
+$$` \text{dec}(k, c) = k \oplus c `
+
+where $`\oplus` is the [exclusive OR](https://en.wikipedia.org/wiki/Exclusive_or).
+
+## Lemmas
+
+Is useful to know some properties of $`\oplus` beforehand, we'll use the following lemmas:
+
+- `BitVec.xor_assoc` proves that $`x \oplus y \oplus z = x \oplus (y \oplus z)`.
+- `BitVec.xor_comm` proves that $`x \oplus y = y \oplus x`.
+- `BitVec.xor_left_inj` proves that $`x \oplus z = y \oplus z \leftrightarrow x = y`.
+
+## Correctness
+
+This just requires unfolding the definitions and doing some rewrites:
+
+$$`
+\begin{aligned}
+\text{dec}(k, \text{enc}(k, m)) &= k \oplus (k \oplus m) \\
+                                &= k \oplus k \oplus m \\
+                                &= m \oplus (k \oplus k) \\
+                                &= m \oplus k \oplus k \\
+                                &= m.
+\end{aligned}
+`
+
+## Key reuse leaks
+
+There are more terms at play here, but we just need to rewrite in the correct order:
+
+$$`
+\begin{aligned}
+\text{enc}(k, m_1) \oplus \text{enc}(k, m_2) &= k \oplus m_1 \oplus (k \oplus m_2) \\
+                                             &= m_1 \oplus k \oplus (k \oplus m_2) \\
+                                             &= m_1 \oplus k \oplus k \oplus m_2 \\
+                                             &= m_1 \oplus m_2.
+\end{aligned}
+`
+
+## Perfect secrecy
+
+This is a bit more interesting, as proving the statement
+
+$$` \exists k, \text{enc}(k, m) = c \land \forall k', \text{enc}(k', m) = c \rightarrow k' = k `
+
+involves:
+
+1. Providing $`k`.
+2. Proving $`\text{enc}(k, m) = c \land \forall k', \text{enc}(k', m) = c \rightarrow k' = k`.
+
+We simply pick $`k` as $`c \oplus m`.
+
+So, proving $`\text{enc}(k, m) = c` is trivial since:
+
+$$` \text{enc}(k, m) = \text{enc}(c \oplus m, m) = c \oplus m \oplus m = c. `
+
+Now suppose we have a $`k'` such that $`\text{enc}(k', m) = c`, we need to prove that
+$`k' = k = c \oplus m`.
+
+From our hypothesis:
+
+$$` \text{enc}(k', m) = k' \oplus m = c `
+
+Now we can use the reverse direction of `BitVec.xor_left_inj` with $`k' \oplus m`, $`c`, and $`m`:
+
+$$` k' \oplus m = c \rightarrow k' \oplus m \oplus m = c \oplus m. `
+
+Indeed, we have that $`k' \oplus m = c`, obtaining $`k' \oplus m \oplus m = c`, but rewriting with
+`xor_cancel` gets us the goal
+
+$$` k' = c \oplus m. `
+
+## Code
+
+And, finally, here is the corresponding code:
+
+```lean
+-- Decrypting an encrypted message recovers the original message.
+theorem otp_correct {n : Nat} (k m : BitVec n) : dec k (enc k m) = m := by
+  rw [enc, dec, ← BitVec.xor_assoc, BitVec.xor_comm, ← BitVec.xor_assoc, xor_cancel]
+
+-- Reusing a key leaks information - XORing ciphertexts reveals the XOR of their plaintexts.
+theorem otp_reused_key {n : Nat} (k m_1 m_2 : BitVec n) :
+    enc k m_1 ^^^ enc k m_2 = m_1 ^^^ m_2 := by
+  rw [enc, enc, BitVec.xor_comm k m_1, ← BitVec.xor_assoc, xor_cancel]
+
+-- Exactly one key maps a message m to its ciphertext c.
+-- c reveals nothing about m - perfect secrecy!
+theorem otp_perfect_secrecy {n : Nat} (m c : BitVec n) :
+    ∃ k, enc k m = c ∧ ∀ k', enc k' m = c → k' = k := by
+  refine ⟨c ^^^ m, ?_⟩
+  constructor
+  · rw [enc, xor_cancel]
+  · intro k' h
+    rw [enc, ← BitVec.xor_left_inj m, xor_cancel] at h
+    exact h
+```
