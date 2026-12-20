@@ -44,10 +44,6 @@ pre {
   padding: 0.8em 1em;
 }
 
-:not(pre)>code {
-  padding: 0.08em 0.1em;
-}
-
 pre,
 :not(pre)>code {
   background: var(--bg1);

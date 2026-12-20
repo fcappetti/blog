@@ -120,7 +120,7 @@ fn footer(prev_url: Option(String), next_url: Option(String)) -> Element(_) {
         ])
       None -> element.none()
     },
-    html.span([], [html.text("“Everything passes.”")]),
+    html.span([], [html.text("Everything passes.")]),
     case next_url {
       Some(url) ->
         html.a([attribute.href(url)], [

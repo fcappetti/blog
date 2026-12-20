@@ -2,3 +2,83 @@
 title = "Advent of Proof — Day 03"
 date = 2026-12-14
 ---
+
+# When the Snake Eats Its Own Tail
+
+We are given a function $`f` that, given an element of type $`A`, returns a
+function from $`A` to $`B`. We also know that there exists a function from $`B`
+to $`B` that does not admit a fixed point. We are asked to prove that $`f` is
+_not_ surjective.
+
+Since we are trying to prove a negative statement, we can try to reason by
+contradiction (although this is not contradiction in the classical sense).
+
+We have that, for every $`x \in A`, we can also feed $`x` to $`f(x)`, obtaining
+a value $`f(x)(x) \in B`. Let's call $`g` the function from $`B` to $`B` that
+does not admit a fixed point, we have that $`f(x)(x) \neq g(f(x)(x))`.
+
+Let's call $`h` the function which maps $`x` to $`g(f(x)(x))`. In fact, $`h` has
+domain $`A` and codomain $`B` and, because $`f` is surjective, there must exist
+a $`y \in A` such that $`f(y) = h`. In particular,
+$`f(y)(y) = h(y) = g(f(y)(y))`. But, because $`g` does not have a fixed point,
+we've reached a contradiction!
+
+Translating this to Lean is fairly straightforward.
+
+We use `intro` to introduce our contradiction hypothesis (the surjectivity of
+$`f`):
+
+```lean
+  intro hsurj
+```
+
+Then we use `obtain` to, well, obtain the $`g` along with the proof that it does
+not admit a fixed point:
+
+```lean
+  obtain ⟨g, hg⟩ := h₁
+```
+
+Now we can define $`h` as:
+
+```lean
+  let h := fun x ↦ g (f x x)
+```
+
+Let's leverage the surjectivity of $`f` to obtain our $`y` along with a proof
+that $`f(y) = h`:
+
+```lean
+  obtain ⟨y, hy⟩ := hsurj h
+```
+
+Finally, `congrFun hy y` gives us a proof of $`f(y)(y) = h(y)`, while
+`hg (f y y)` gives us a proof of $`f(y)(y) \neq g(f(y)(y))`. We can combine the
+two to obtain a contradiction:
+
+```lean
+  exact hg (f y y) (congrFun hy y)
+```
+
+Now proving `cantor` is just an application of `lawvere`:
+
+```lean
+  apply lawvere
+```
+
+Which leaves us with with a goal state of:
+
+```lean
+A : Type
+f : A → A → Bool
+⊢ ExistsNonFix Bool
+```
+
+We are looking for a boolean function $`g` with no fixed point: to `true` we
+can only map `false` and to `false` we can only map `true`. This is exactly the
+`not` function, and proving that it has no fixpoints just requires a call to
+`simp`:
+
+```lean
+  exact ⟨not, by simp⟩
+```
