@@ -3,6 +3,7 @@
   --bg1: #F7F7F2;
   --bg2: #DFDFDA;
   --fg0: #080705;
+  --fg1: #62625B;
   --accent: #4D7EA8;
 }
 
@@ -11,6 +12,7 @@
   --bg1: #1B1B1A;
   --bg2: #31312F;
   --fg0: #F5F5F0;
+  --fg1: #A5A59E;
   --accent: #7FB0D9;
 }
 
@@ -90,7 +92,7 @@ main {
 
 .post-date {
   font-family: "Source Code Pro", monospace;
-  color: var(--fg0);
+  color: var(--fg1);
 }
 
 .post-title {
