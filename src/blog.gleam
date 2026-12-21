@@ -36,7 +36,7 @@ pub fn main() -> Nil {
   let assert Ok(Nil) =
     index(posts)
     |> element.to_document_string
-    |> template(None, None)
+    |> template("Francesco Cappetti", _, None, None)
     |> simplifile.write(to: fp.join(out_dir, "index.html"), contents: _)
 
   list.each(map_neighbors(posts), fn(win) {
@@ -45,8 +45,7 @@ pub fn main() -> Nil {
     let prev_url = option.map(prev, fn(post) { post.slug <> ".html" })
     let next_url = option.map(next, fn(post) { post.slug <> ".html" })
 
-    curr.contents
-    |> template(prev_url, next_url)
+    template(curr.title, curr.contents, prev_url, next_url)
     |> simplifile.write(to: fp.join(out_dir, curr.slug <> ".html"), contents: _)
   })
 
@@ -78,12 +77,14 @@ fn collect_posts() -> List(Post) {
 }
 
 fn template(
+  title: String,
   contents: String,
   prev_url: Option(String),
   next_url: Option(String),
 ) -> String {
   html.html([], [
     html.head([], [
+      html.title([], title),
       meta(),
       fonts(),
       katex(),
