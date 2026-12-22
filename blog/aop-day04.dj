@@ -1,0 +1,135 @@
+---
+title = "Advent of Proof — Day 04"
+date = 2026-12-22
+---
+
+# Wake Up Babe! The Future is Not Now
+
+Day 04 was possibly one of my favourites: we are asked to prove the correctness
+of a toy modal logic by showing that a specific class of formulae cannot be
+proved using the system.
+
+In this toy system we only have one proposition (denoted `𝕡`) and two logical
+connectives: implication (denoted `⇒`), as usual; and the "later" modality
+(denoted `◇`), which allows us to write assertions about things that hold in the
+future. These are the components of a `Form`ula.
+
+For example, `(A ⇒ ⋄ B) ⇒ (⋄ A) ⇒ (⋄ B)` roughly means: "if B holds after A and
+A holds somewhere in the future, then B must hold somewhere in the future" (a
+kind of temporal modus ponens).
+
+The `Proof` type, indexed by a `Form`, allows us to show that certain formuale
+are always valid, regardless of time. The specific axioms that make up the proof
+system are not very important.
+
+What is of crucial importance, however, is `Model`, which represents our
+interpretation of the logic: the meaning we assign to the formulae. A model is
+made up of: timestamps, an ordering for the timestamps, a proof that the
+ordering is transitive, and finally it allows us to specify at which timestamps
+our proposition `𝕡` is true.
+
+This allows us to talk about the satisfiability of a formula at a given
+timestamp and, in particular, of formulae satisfied at any given timestamp
+(i.e., valid formulae). We denote the former as `n ⊩[ℳ] A` (meaning formula `A`
+is true at timestamp `n` for the model `ℳ`) and the latter with `⋆⊩[ℳ] A`
+(meaning formula `A` is true at every timestamp for the model `ℳ`).
+
+Crucially, our interpretation of the logic is _sound_ with respect to the
+`Proof` system, meaning that every provable formula is valid in any given model.
+
+We are asked to show that there is at least a formula `A` for which we cannot
+prove `◇ A ⇒ A`.
+
+We proceed by contradiction, assuming we can prove `◇ A ⇒ A` for every `A`:
+
+```lean
+  intro h
+```
+
+```lean
+h : (A : Form) → Proof (◇ A ⇒ A)
+⊢ False
+```
+
+Why this assumption could lead to a contradiction is pretty intuitive: it could
+allow us to assert the truth of a proposition at a given timestamp solely based
+on the fact that it's true afterwards, even though the proposition may be false
+at that particular timestamp.
+
+To show this, we shall construct a model where such a thing happens (in fact,
+this assumption does not lead to a contradiction in every model: for example,
+think of a model where `𝕡` is always false).
+
+For example, we might use the natural numbers as timestamps, together with
+`Nat.lt` and `Nat.lt_trans`, and assert that `𝕡` is always true, except at
+timestamp `0`.
+
+In Lean, this would look like this:
+
+```lean
+def ℒ : Model where
+  𝕋        := Nat
+  lt       := Nat.lt
+  lt_trans := Nat.lt_trans
+  truth_p  := Nat.blt 0
+```
+
+Going back to our proof, we can find a contradiction by showing that `𝕡` is true
+at timestamp `0` in our model `ℒ`:
+
+```lean
+  suffices 0 ⊩[ℒ] 𝕡 by contradiction
+```
+
+We can apply our hypothesis `h` to `𝕡` to obtain a `Proof` of `◇ 𝕡 ⇒ 𝕡`, and
+from the soundness of our model we know that this is a valid proposition:
+
+```lean
+  have : ⋆⊩[ℒ] ◇ 𝕡 ⇒ 𝕡 := soundness ℒ (h 𝕡)
+```
+
+We can simplify this newly obtained hypothesis to get a clearer look at what's
+going on:
+
+```lean
+  simp [valid, sat] at this
+```
+
+```lean
+h : (A : Form) → Proof (◇ A ⇒ A)
+this : ∀ (n x : ℒ.𝕋), ℒ.lt n x → IsTrue (ℒ.truth_p x) → IsTrue (ℒ.truth_p n)
+⊢ 0 ⊩[ℒ] 𝕡
+```
+
+Indeed, we are trying to show `IsTrue (ℒ.truth_p 0)`, so we need to provide a
+timestamp `x > 0` such that `IsTrue (ℒ.truth_p x)`.
+
+We could really pick any natural number other than `0`, so let's pick `1` for
+simplicity:
+
+```lean
+  exact this _ _ Nat.zero_lt_one IsTrue.yes
+```
+
+And we're done!
+
+This is the complete code:
+
+```lean
+def ℒ : Model where
+  𝕋        := Nat
+  lt       := Nat.lt
+  lt_trans := Nat.lt_trans
+  truth_p  := Nat.blt 0
+
+instance (n : Nat) : OfNat ℒ.𝕋 n where
+  ofNat := n
+
+-- It is not true that, for all A, we can prove that "later A implies A"
+theorem futureIsNotNow : (∀ A, Proof (◇ A ⇒ A)) → False := by
+  intro h
+  suffices 0 ⊩[ℒ] 𝕡 by contradiction
+  have : ⋆⊩[ℒ] ◇ 𝕡 ⇒ 𝕡 := soundness ℒ (h 𝕡)
+  simp [valid, sat] at this
+  exact this _ _ Nat.zero_lt_one IsTrue.yes
+```
