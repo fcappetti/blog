@@ -77,6 +77,16 @@ a:focus-visible {
   background-size: 100% 1px;
 }
 
+blockquote {
+  margin: 1.5em 0;
+  padding-left: 1em;
+  border-left: 1px solid var(--fg1);
+  color: var(--fg1);
+  transition:
+    border-color 250ms ease,
+    color 250ms ease;
+}
+
 main {
   border-block: 1px dashed var(--bg2);
   flex-grow: 1;

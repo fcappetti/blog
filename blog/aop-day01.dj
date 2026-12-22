@@ -5,6 +5,9 @@ date = 2026-12-12
 
 # Encryption
 
+> I highly recommend you try the problem before reading this! You can find it
+> [here](https://typesig.tardis.ac/aop-2026/) (click on "Q1").
+
 We have that
 
 $$` \text{enc}(k, m) = k \oplus m `

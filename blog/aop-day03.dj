@@ -5,6 +5,9 @@ date = 2026-12-14
 
 # When the Snake Eats Its Own Tail
 
+> I highly recommend you try the problem before reading this! You can find it
+> [here](https://typesig.tardis.ac/aop-2026/) (click on "Q3").
+
 We are given a function $`f` that, given an element of type $`A`, returns a
 function from $`A` to $`B`. We also know that there exists a function from $`B`
 to $`B` that does not admit a fixed point. We are asked to prove that $`f` is

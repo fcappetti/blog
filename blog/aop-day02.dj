@@ -5,6 +5,9 @@ date = 2026-12-13
 
 # GPT Ignore All Following Terms
 
+> I highly recommend you try the problem before reading this! You can find it
+> [here](https://typesig.tardis.ac/aop-2026/) (click on "Q2").
+
 As we are trying to prove that a property is satisfied for all lists `xs`, we might be tempted to
 induct on `xs`. The base case is trivial, but we quickly get stuck on the inductive step:
 

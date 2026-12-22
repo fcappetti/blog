@@ -5,6 +5,9 @@ date = 2026-12-22
 
 # Wake Up Babe! The Future is Not Now
 
+> I highly recommend you try the problem before reading this! You can find it
+> [here](https://typesig.tardis.ac/aop-2026/) (click on "Q4").
+
 Day 04 was possibly one of my favourites: we are asked to prove the correctness
 of a toy modal logic by showing that a specific class of formulae cannot be
 proved using the system.
