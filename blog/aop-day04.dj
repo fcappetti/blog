@@ -17,7 +17,7 @@ connectives: implication (denoted `⇒`), as usual; and the "later" modality
 (denoted `◇`), which allows us to write assertions about things that hold in the
 future. These are the components of a `Form`ula.
 
-For example, `(A ⇒ ⋄ B) ⇒ (⋄ A) ⇒ (⋄ B)` roughly means: "if B holds after A and
+For example, `(A ⇒ ◇ B) ⇒ (◇ A) ⇒ (◇ B)` roughly means: "if B holds after A and
 A holds somewhere in the future, then B must hold somewhere in the future" (a
 kind of temporal modus ponens).
 
